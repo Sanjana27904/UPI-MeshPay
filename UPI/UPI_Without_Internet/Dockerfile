@@ -2,11 +2,6 @@
 FROM maven:3.9-eclipse-temurin-17 AS build
 WORKDIR /app
 COPY pom.xml .
-COPY .mvn .mvn
-COPY mvnw .
-RUN chmod +x mvnw
-# Cache dependencies separately for faster rebuilds
-RUN mvn -q -e dependency:go-offline || true
 COPY src ./src
 RUN mvn -q clean package -DskipTests
 
@@ -16,3 +11,4 @@ WORKDIR /app
 COPY --from=build /app/target/*.jar app.jar
 EXPOSE 8080
 ENTRYPOINT ["java", "-jar", "/app.jar"]
+
